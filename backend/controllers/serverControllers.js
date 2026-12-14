@@ -1,7 +1,5 @@
 
-const { PrismaClient } = require("@prisma/client");
-
-const prisma = new PrismaClient();
+const prisma = require("../prisma.js");
 
 // GET: Menampilkan semua server
 exports.getAllServers = async (req, res) => {
@@ -15,8 +13,10 @@ exports.getAllServers = async (req, res) => {
         res.status(200).json(servers);
     } catch (error) {
         console.error("Gagal mengambil data server:", error);
+
         res.status(500).json({
-            message: "Gagal mengambil data server"
+            message: "Gagal mengambil data server",
+            error: error.message
         });
     }
 };
@@ -45,8 +45,10 @@ exports.getServerById = async (req, res) => {
         res.status(200).json(server);
     } catch (error) {
         console.error("Gagal mengambil server:", error);
+
         res.status(500).json({
-            message: "Gagal mengambil server"
+            message: "Gagal mengambil server",
+            error: error.message
         });
     }
 };
@@ -54,11 +56,23 @@ exports.getServerById = async (req, res) => {
 // POST: Menambahkan server baru
 exports.createServer = async (req, res) => {
     try {
-        const { name, provider, region, cpu, ram, storage, status } = req.body;
+        const {
+            name,
+            provider,
+            region,
+            cpu,
+            ram,
+            storage,
+            status
+        } = req.body;
 
         if (
-            !name || !provider || !region ||
-            cpu === undefined || !ram || !storage
+            !name ||
+            !provider ||
+            !region ||
+            cpu === undefined ||
+            !ram ||
+            !storage
         ) {
             return res.status(400).json({
                 message: "Semua data server wajib diisi"
@@ -91,8 +105,10 @@ exports.createServer = async (req, res) => {
         });
     } catch (error) {
         console.error("Gagal menambahkan server:", error);
+
         res.status(500).json({
-            message: "Gagal menambahkan server"
+            message: "Gagal menambahkan server",
+            error: error.message
         });
     }
 };
@@ -108,7 +124,15 @@ exports.updateServer = async (req, res) => {
             });
         }
 
-        const { name, provider, region, cpu, ram, storage, status } = req.body;
+        const {
+            name,
+            provider,
+            region,
+            cpu,
+            ram,
+            storage,
+            status
+        } = req.body;
 
         const data = {};
 
@@ -150,12 +174,13 @@ exports.updateServer = async (req, res) => {
         }
 
         res.status(500).json({
-            message: "Gagal memperbarui server"
+            message: "Gagal memperbarui server",
+            error: error.message
         });
     }
 };
 
-// DELETE: Menghapus server
+// DELETE: Menghapus data server
 exports.deleteServer = async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -183,7 +208,8 @@ exports.deleteServer = async (req, res) => {
         }
 
         res.status(500).json({
-            message: "Gagal menghapus server"
+            message: "Gagal menghapus server",
+            error: error.message
         });
     }
 };

@@ -1,4 +1,5 @@
-const prisma = require("../prisma");
+
+const prisma = require("../prisma.js");
 
 // GET semua task
 exports.getAllTasks = async (req, res) => {
@@ -11,6 +12,8 @@ exports.getAllTasks = async (req, res) => {
 
         res.json(tasks);
     } catch (error) {
+        console.error("Gagal mengambil data task:", error);
+
         res.status(500).json({
             message: "Gagal mengambil data task",
             error: error.message
@@ -35,6 +38,8 @@ exports.getTaskById = async (req, res) => {
 
         res.json(task);
     } catch (error) {
+        console.error("Gagal mengambil task:", error);
+
         res.status(500).json({
             message: "Gagal mengambil task",
             error: error.message
@@ -46,6 +51,12 @@ exports.getTaskById = async (req, res) => {
 exports.createTask = async (req, res) => {
     try {
         const { title, description } = req.body;
+
+        if (!title) {
+            return res.status(400).json({
+                message: "Judul task wajib diisi"
+            });
+        }
 
         const task = await prisma.task.create({
             data: {
@@ -59,6 +70,8 @@ exports.createTask = async (req, res) => {
             data: task
         });
     } catch (error) {
+        console.error("Gagal membuat task:", error);
+
         res.status(500).json({
             message: "Gagal membuat task",
             error: error.message
@@ -71,15 +84,17 @@ exports.updateTask = async (req, res) => {
     try {
         const { title, description, completed } = req.body;
 
+        const data = {};
+
+        if (title !== undefined) data.title = title;
+        if (description !== undefined) data.description = description;
+        if (completed !== undefined) data.completed = completed;
+
         const task = await prisma.task.update({
             where: {
                 id: Number(req.params.id)
             },
-            data: {
-                title,
-                description,
-                completed
-            }
+            data
         });
 
         res.json({
@@ -87,6 +102,14 @@ exports.updateTask = async (req, res) => {
             data: task
         });
     } catch (error) {
+        console.error("Gagal memperbarui task:", error);
+
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                message: "Task tidak ditemukan"
+            });
+        }
+
         res.status(500).json({
             message: "Gagal memperbarui task",
             error: error.message
@@ -108,6 +131,14 @@ exports.deleteTask = async (req, res) => {
             data: task
         });
     } catch (error) {
+        console.error("Gagal menghapus task:", error);
+
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                message: "Task tidak ditemukan"
+            });
+        }
+
         res.status(500).json({
             message: "Gagal menghapus task",
             error: error.message
