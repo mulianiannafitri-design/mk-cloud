@@ -4,6 +4,7 @@ const cors = require("cors");
 const app = express();
 
 const taskRoutes = require("./routes/taskRoutes");
+const serverRoutes = require("./routes/serverRoutes");
 
 app.use(cors());
 app.use(express.json());
@@ -14,6 +15,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/tasks", taskRoutes);
+app.use("/servers", serverRoutes);
 
 const PORT = process.env.PORT || 3000;
 
